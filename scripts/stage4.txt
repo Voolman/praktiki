@@ -1,0 +1,6 @@
+# Команды основного этапа
+ls /
+cd /docs
+head -n 2 guide.txt
+find / -name "*.txt"
+find /docs -name guide.txt
