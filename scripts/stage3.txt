@@ -1,0 +1,5 @@
+# Проверить загрузку ZIP без извлечения на диск
+ls /
+find / -name "*.txt"
+head -n 2 /docs/guide.txt
+cd /not-found
