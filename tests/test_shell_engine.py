@@ -40,8 +40,10 @@ class ShellEngineTests(unittest.TestCase):
         self.assertIn("/docs/nested/readme.txt", result.output)
 
     def test_move_and_owner_change_are_in_memory(self) -> None:
-        self.assertFalse(self.shell.execute("mv /docs/guide.txt /docs/manual.txt").error)
-        self.assertFalse(self.shell.execute("chown student /docs/manual.txt").error)
+        moved = self.shell.execute("mv /docs/guide.txt /docs/manual.txt")
+        self.assertFalse(moved.error)
+        changed = self.shell.execute("chown student /docs/manual.txt")
+        self.assertFalse(changed.error)
         node, _, _ = self.shell.resolve("/docs/manual.txt")
         self.assertEqual(node.owner, "student")
         self.assertIsNone(self.shell.resolve("/docs/guide.txt")[0])
@@ -49,7 +51,8 @@ class ShellEngineTests(unittest.TestCase):
     def test_invalid_commands_and_arguments_report_errors(self) -> None:
         self.assertTrue(self.shell.execute("unknown").error)
         self.assertTrue(self.shell.execute("ls a b").error)
-        self.assertTrue(self.shell.execute("head -n nope /docs/guide.txt").error)
+        bad_count = self.shell.execute("head -n nope /docs/guide.txt")
+        self.assertTrue(bad_count.error)
         self.assertTrue(self.shell.execute("cd /missing").error)
 
     def test_exit_and_empty_input(self) -> None:
@@ -57,7 +60,8 @@ class ShellEngineTests(unittest.TestCase):
         self.assertEqual(self.shell.execute("  ").output, "")
 
     def test_zip_is_not_extracted(self) -> None:
-        self.assertEqual(set(Path(self.temp_dir.name).iterdir()), {self.archive})
+        files = set(Path(self.temp_dir.name).iterdir())
+        self.assertEqual(files, {self.archive})
 
 
 if __name__ == "__main__":

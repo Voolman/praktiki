@@ -142,7 +142,8 @@ class ShellEngine:
         node, _, _ = self.resolve(values[0])
         if node is None or node.is_dir:
             raise ValueError(f"Файл не найден: {values[0]}")
-        return "\n".join(node.data.decode("utf-8", errors="replace").splitlines()[:count])
+        text = node.data.decode("utf-8", errors="replace")
+        return "\n".join(text.splitlines()[:count])
 
     def cmd_find(self, args: list[str]) -> str:
         """Find virtual entries recursively, optionally matching a name."""
@@ -162,7 +163,9 @@ class ShellEngine:
         self.walk(start, normalized, pattern, matches)
         return "\n".join(matches)
 
-    def walk(self, node: Node, path: str, pattern: str, result: list[str]) -> None:
+    def walk(
+        self, node: Node, path: str, pattern: str, result: list[str]
+    ) -> None:
         """Append matching nodes and recursively visit child directories."""
         if fnmatch.fnmatch(node.name or "/", pattern):
             result.append(path)
@@ -180,12 +183,14 @@ class ShellEngine:
             raise ValueError(f"Источник не найден: {args[0]}")
         target, target_parent, target_path = self.resolve(args[1])
         if target is not None and target.is_dir:
-            target_parent, target_path = target, f"{target_path.rstrip('/')}/{source.name}"
+            target_parent = target
+            target_path = f"{target_path.rstrip('/')}/{source.name}"
         elif target is not None:
             raise ValueError(f"Цель уже существует: {target_path}")
         if target_parent is None or not target_parent.is_dir:
             raise ValueError(f"Каталог назначения не найден: {args[1]}")
-        if source.is_dir and target_path.startswith(source_path.rstrip("/") + "/"):
+        source_prefix = source_path.rstrip("/") + "/"
+        if source.is_dir and target_path.startswith(source_prefix):
             raise ValueError("Нельзя переместить каталог внутрь самого себя")
         del parent.children[source.name]
         source.name = target_path.rsplit("/", 1)[-1]

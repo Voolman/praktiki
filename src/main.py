@@ -15,7 +15,7 @@ from shell_engine import ShellEngine
 def parse_options() -> argparse.Namespace:
     """Parse application configuration options."""
     parser = argparse.ArgumentParser(description="UNIX-like shell emulator")
-    parser.add_argument("--vfs", type=Path, help="Path to ZIP virtual filesystem")
+    parser.add_argument("--vfs", type=Path, help="Path to ZIP VFS")
     parser.add_argument("--script", type=Path, help="Startup command script")
     return parser.parse_args()
 
@@ -48,7 +48,7 @@ class ShellWindow:
         self.output.configure(state="disabled")
 
     def run_script(self, script_path: Path) -> None:
-        """Execute a startup script and display its command/output transcript."""
+        """Execute a startup script and display its transcript."""
         try:
             lines = script_path.read_text(encoding="utf-8").splitlines()
             for line_number, line in enumerate(lines, start=1):
@@ -60,7 +60,8 @@ class ShellWindow:
                 if result.output:
                     self.print_line(result.output)
                 if result.error:
-                    self.print_line(f"Ошибка в строке {line_number}: {result.error}")
+                    message = f"Ошибка в строке {line_number}: {result.error}"
+                    self.print_line(message)
                     break
                 if result.should_exit:
                     break
@@ -92,7 +93,8 @@ def main() -> None:
     """Print configuration and launch the emulator window."""
     options = parse_options()
     print(f"Параметр --vfs: {options.vfs if options.vfs else 'по умолчанию'}")
-    print(f"Параметр --script: {options.script if options.script else 'не задан'}")
+    script = options.script if options.script else "не задан"
+    print(f"Параметр --script: {script}")
     ShellWindow(options).run()
 
 

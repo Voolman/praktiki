@@ -1,0 +1,7 @@
+# Изменения выполняются только в памяти
+ls /
+mv /docs/guide.txt /docs/manual.txt
+chown student /docs/manual.txt
+head -n 2 /docs/manual.txt
+find / -name manual.txt
+mv /missing /renamed
